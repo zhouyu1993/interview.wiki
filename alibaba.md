@@ -150,7 +150,6 @@ convert2Tree([
  * @param {boolean} immediate 设置为 ture 时，是否立即调用函数
  * @returns {Function}
  */
-
 function debounce (callback, duration, immediate) {
   let timer, context, args
 
