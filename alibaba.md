@@ -20,49 +20,57 @@
 function sort (arr) {
   let result = []
 
-  function recursion (arr) {
-    if (arr.length) {
-      const item = arr[0]
+  const first = arr.findIndex(v => v.first)
 
-      arr.splice(0, 1)
+  if (first > -1) {
+    const item = arr[first]
 
-      if (item.first) {
-        result.unshift(item)
-      } else if (item.last) {
-        result.push(item)
-      } else if (item.before) {
-        const index = result.findIndex(v => v.id == item.before)
+    result.unshift(item)
 
-        if (index > -1) {
-          result.splice(index, 0, item)
-        } else {
-          const index = arr.findIndex(v => v.id == item.before)
+    arr.splice(first, 1)
 
-          result.push(item, arr[index])
-
-          arr.splice(index, 1)
-        }
-      } else if (item.after) {
-        const index = result.findIndex(v => v.id == item.after)
-
-        if (index > -1) {
-          result.splice(index + 1, 0, item)
-        } else {
-          const index = arr.findIndex(v => v.id == item.after)
-
-          result.push(arr[index], item)
-
-          arr.splice(index, 1)
-        }
-      }
-
-      return recursion(arr)
-    }
+    recursion(item.id)
   }
 
-  recursion(arr)
+  const last = arr.findIndex(v => v.last)
 
-  // console.log(result)
+  if (last > -1) {
+    const item = arr[last]
+
+    result.push(item)
+
+    arr.splice(last, 1)
+
+    recursion(item.id)
+  }
+
+  function recursion (id) {
+    if (!arr.length) return
+
+    const before = arr.findIndex(v => v.before === id)
+
+    if (before > -1) {
+      const item = arr[before]
+
+      result.splice(result.findIndex(v => v.id === id), 0, item)
+
+      arr.splice(before, 1)
+
+      recursion(item.id)
+    }
+
+    const after = arr.findIndex(v => v.after === id)
+
+    if (after > -1) {
+      const item = arr[after]
+
+      result.splice(result.findIndex(v => v.id === id) + 1, 0, item)
+
+      arr.splice(after, 1)
+
+      recursion(item.id)
+    }
+  }
 
   result = result.map(item => item.id)
 
