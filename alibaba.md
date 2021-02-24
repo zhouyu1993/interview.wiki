@@ -151,7 +151,7 @@ convert2Tree([
  * @returns {Function}
  */
 
-function debounce (callback, duration, immediate = true) {
+function debounce (callback, duration, immediate) {
   let timer, context, args
 
   // 延迟执行函数
@@ -167,7 +167,7 @@ function debounce (callback, duration, immediate = true) {
   }, duration)
 
   // 将返回的匿名函数赋值给 debounced，以便在其上添加取消方法
-  let debounced = function (...params) {
+  const debounced = function (...params) {
     if (!timer) {
       // 如果没有创建延迟执行函数（later），就创建一个
       timer = later()
