@@ -147,18 +147,52 @@ convert2Tree([
  * 实现 debounce
  * @param {Function} callback
  * @param {number} duration
+ * @param {boolean} immediate 设置为 ture 时，是否立即调用函数
  * @returns {Function}
  */
 
-function debounce (callback, duration) {
-  let timer = 0
+function debounce (callback, duration, immediate = true) {
+  let timer, context, args
 
-  return function (...args) {
-    if (timer) clearTimeout(timer)
+  // 延迟执行函数
+  const later = () => setTimeout(() => {
+    // 延迟函数执行完毕，清空缓存的定时器序号
+    timer = null
+    // 延迟执行的情况下，函数会在延迟函数中执行
+    // 使用到之前缓存的参数和上下文
+    if (!immediate) {
+      callback.apply(context, args)
+      context = args = null
+    }
+  }, duration)
 
-    timer = setTimeout(() => {
-      callback.apply(this, args)
-    }, duration)
+  // 将返回的匿名函数赋值给 debounced，以便在其上添加取消方法
+  let debounced = function (...params) {
+    if (!timer) {
+      // 如果没有创建延迟执行函数（later），就创建一个
+      timer = later()
+      // 如果是立即执行，调用函数
+      // 否则缓存参数和调用上下文
+      if (immediate) {
+        callback.apply(this, params)
+      } else {
+        context = this
+        args = params
+      }
+    } else {
+      // 如果已有延迟执行函数（later），调用的时候清除原来的并重新设定一个
+      // 这样做延迟函数会重新计时
+      clearTimeout(timer)
+      timer = later()
+    }
   }
+
+  // 添加取消方法
+  debounced.cancel = function () {
+    clearTimeout(timer)
+    timer = null
+  }
+
+  return debounced
 }
 ```
